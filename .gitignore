@@ -1,0 +1,25 @@
+# Rust / Cargo build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Local sensitive configuration & runtime state
+config.json
+state.json
+*.log
+
+# Never ignore example config
+!config.example.json
+
+# Windows temporary / thumbs
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# IDE and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
