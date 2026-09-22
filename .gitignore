@@ -1,3 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+
 # Rust / Cargo build artifacts
 /target/
 /dist/
@@ -8,6 +17,7 @@
 config.json
 state.json
 *.log
+crash_err.log
 
 # Never ignore example config
 !config.example.json

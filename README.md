@@ -1,121 +1,68 @@
-# Antigravity Release Monitor 🚀
+# Antigravity CLI Release Monitor 🚀
 
-[![Language: Rust](https://img.shields.io/badge/Language-Rust-orange.svg)](https://www.rust-lang.org/)
-[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-blue.svg)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Легковесный фоновый монитор релизов GitHub для **Antigravity CLI** (`google-antigravity/antigravity-cli`).
 
-[English version (README_EN.md)](README_EN.md) | [Русская версия](README.md)
+Работает полностью локально на твоем компьютере, без Telegram-ботов, без внешних вебхуков и без оверинжиниринга.
 
-Фоновый нативный сервис для Windows, который каждые 30 минут проверяет появление новых релизов в репозитории [google-antigravity/antigravity-cli](https://github.com/google-antigravity/antigravity-cli/releases), переводит список изменений на русский язык и отправляет структурированные уведомления в Telegram.
+![Интерфейс уведомления](preview.png)
 
 ---
 
-## 💡 Что умеет программа
 
-- 🕒 **Фоновый мониторинг**: Каждые 30 минут опрашивает GitHub Releases API в бесшумном режиме.
-- 🪟 **Собственное имя процесса**: В Диспетчере задач Windows (Task Manager) отображается как `antigravity-monitor.exe` (а не `python.exe` или командная строка).
-- 👻 **Без мигающих окон**: Скомпилирован под подсистему `windows` (`#![windows_subsystem = "windows"]`) — окно терминала не открывается ни при автозагрузке, ни во время работы.
-- ⚡ **Легковесность**: Написан на чистом Rust. Бинарник весит меньше 2 МБ, потребляет ~8 МБ оперативной памяти и 0% CPU.
-- 🚀 **Умный первый запуск**: При первом старте вычитывает и отправляет **последние 5 версий** в хронологическом порядке.
-- 🌐 **Автоматический перевод**: Английские заметки к релизу (Release Notes) автоматически переводятся на русский язык с сохранением структуры списков.
-- 📱 **Telegram MarkdownV2**: Сообщения форматируются в актуальном стандарте Telegram с полным экранированием спецсимволов и автоматической разбивкой длинных текстов на части.
-- 🔔 **Уведомления Windows при ошибках**: Если пропал интернет, GitHub недоступен или Telegram вернул ошибку, сервис выводит нативное всплывающее уведомление Windows (Toast Notification) с защитой от спама.
-- 🔄 **Автозагрузка**: Включается и выключается одной командой через ключ реестра Windows (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`).
+## ⚡ Как это работает
+
+1. **Фоновый опрос GitHub**: Каждые 10 минут (настраивается) опрашивает GitHub Releases API с использованием заголовка `ETag / If-None-Match`. Если обновлений нет (HTTP 304) — трафик минимален, лимиты GitHub API не расходуются.
+2. **Оповещение без шанса пропустить**: При выходе нового релиза всплывает нативное окно PyQt6 поверх всех окон со списком изменений (Release Notes в Markdown), прямыми кнопками перехода на GitHub и скачивания Windows x64 `.zip`, плюс звуковой сигнал и системное уведомление в трее.
+3. **Офлайн-устойчивость (догоняющая проверка)**: Если компьютер был выключен или программа не работала, при старте она сверяет локальную базу известных версий (`state.json`) с актуальным списком на GitHub. Если вышло обновление (или сразу несколько) — окно сразу покажет всё, что вышло за время твоего отсутствия.
+4. **Тихий автозапуск Windows**: Прописан в автозагрузку пользователя (`HKCU\...\Run`) через `pythonw.exe` — никаких мигающих черных консолей, программа сразу аккуратно садится в системный трей Windows.
 
 ---
 
-## 📦 Установка
+## 🚀 Быстрый запуск
 
-### Вариант 1: Готовый бинарник (без установки Rust)
-
-1. Скачайте архив `antigravity-monitor-vX.X.X-windows-x64.zip` со страницы [Releases](../../releases).
-2. Распакуйте архив в любую постоянную папку (например, `C:\Tools\antigravity-monitor` или `Documents\dev\antigravity-monitor`).
-3. Скопируйте `config.example.json` в `config.json` и заполните ваши токены (см. раздел [Настройка](#-настройка)).
-4. Запустите консоль PowerShell от вашего пользователя и выполните:
-   ```powershell
-   .\antigravity-monitor.exe --install
-   ```
-
----
-
-### Вариант 2: Сборка из исходников
-
-Требуется установленный компилятор Rust (`cargo`).
-
+### Запуск вручную
+Дважды кликни на `run.bat` или выполни:
 ```powershell
-# 1. Клонируйте репозиторий
-git clone https://github.com/ВАШ_АККАУНТ/antigravity-monitor.git
-cd antigravity-monitor
-
-# 2. Соберите оптимизированную версию
-cargo build --release
-
-# Бинарник будет находиться в: target\release\antigravity-monitor.exe
+pythonw monitor.py
 ```
 
+### Управление автозапуском
+- Через иконку в системном трее: правый клик → галочка **«Автозагрузка при старте Windows»**.
+- Или через скрипты:
+  - `install_autostart.bat` — включить автозагрузку.
+  - `uninstall_autostart.bat` — отключить автозагрузку.
+
 ---
 
-## ⚙️ Настройка
+## ⚙️ Настройки (`config.json`)
 
-Создайте файл `config.json` рядом с исполняемым файлом `antigravity-monitor.exe`:
+Файл создается автоматически рядом со скриптом:
 
 ```json
 {
-  "telegram_bot_token": "123456789:ABCdefGhIJKlmNoPQRstuVWXyz",
-  "telegram_chat_id": "123456789",
-  "github_repo": "google-antigravity/antigravity-cli",
-  "check_interval_seconds": 1800,
-  "initial_releases_count": 5,
-  "translate_to_ru": true,
-  "github_token": null
+  "repo": "google-antigravity/antigravity-cli",
+  "check_interval_minutes": 10,
+  "github_token": "",
+  "autostart": true,
+  "notify_on_first_run": true
 }
 ```
 
-### Параметры:
-| Параметр | Описание | По умолчанию |
-| :--- | :--- | :--- |
-| `telegram_bot_token` | Токен бота, полученный у [@BotFather](https://t.me/BotFather) | **Обязательно** |
-| `telegram_chat_id` | Ваш Telegram ID (узнать у [@userinfobot](https://t.me/userinfobot)) | **Обязательно** |
-| `github_repo` | Репозиторий GitHub для отслеживания | `google-antigravity/antigravity-cli` |
-| `check_interval_seconds`| Период проверки в секундах (1800 = 30 минут) | `1800` |
-| `initial_releases_count`| Сколько последних версий обработать при первом старте | `5` |
-| `translate_to_ru` | Включить перевод описания на русский | `true` |
-| `github_token` | Персональный токен GitHub (опционально, для снятия лимитов) | `null` |
-
-> [!IMPORTANT]
-> Перед запуском обязательно отправьте команду `/start` вашему боту в Telegram, чтобы открыть диалог и разрешить боту присылать вам сообщения!
+- `repo`: Репозиторий для отслеживания (по умолчанию `google-antigravity/antigravity-cli`).
+- `check_interval_minutes`: Интервал проверки в минутах (по умолчанию 10 минут).
+- `github_token`: Опциональный Personal Access Token от GitHub (нужен только если делаешь слишком частые запросы или сидишь за общим NAT/VPN).
+- `autostart`: Синхронизация автозагрузки при запуске.
+- `notify_on_first_run`: Показывать текущую актуальную версию при первом старте.
 
 ---
 
-## 🎮 Команды управления
+## 🪟 Возможности в системном трее
 
-Вы можете управлять монитором через командную строку:
-
-```powershell
-# Тестовая разовая проверка с выводом всех шагов в консоль
-.\antigravity-monitor.exe --run-once
-
-# Регистрация в автозагрузке Windows и запуск фонового процесса
-.\antigravity-monitor.exe --install
-
-# Проверка текущего статуса сервиса и времени последней проверки
-.\antigravity-monitor.exe --status
-
-# Остановка фонового процесса
-.\antigravity-monitor.exe --kill
-
-# Удаление из автозагрузки Windows
-.\antigravity-monitor.exe --uninstall
-
-# Сброс истории релизов (чтобы заново получить последние 5 версий)
-.\antigravity-monitor.exe --reset-state
-
-# Справка по всем флагам
-.\antigravity-monitor.exe --help
-```
-
----
-
-## 📄 Лицензия
-
-Распространяется под лицензией [MIT](LICENSE).
+В области уведомлений Windows (возле часов) висит иконка ракеты.
+По правому клику доступны:
+- 🔍 **Проверить обновления сейчас** — принудительный запрос к GitHub прямо сейчас.
+- 📦 **Показать текущую версию** — открыть окно с описанием актуального релиза.
+- ☑️ **Автозагрузка при старте Windows** — мгновенное переключение автозапуска в реестре.
+- 🌐 **Репозиторий на GitHub** — открыть страницу репозитория в браузере.
+- 📂 **Открыть папку программы** — открыть проводник с файлами монитора.
+- ❌ **Выход** — полное завершение работы программы.

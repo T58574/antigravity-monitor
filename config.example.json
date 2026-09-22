@@ -1,9 +1,7 @@
 {
-  "telegram_bot_token": "YOUR_TELEGRAM_BOT_TOKEN",
-  "telegram_chat_id": "YOUR_TELEGRAM_CHAT_ID",
-  "github_repo": "google-antigravity/antigravity-cli",
-  "check_interval_seconds": 1800,
-  "initial_releases_count": 5,
-  "translate_to_ru": true,
-  "github_token": null
+  "repo": "google-antigravity/antigravity-cli",
+  "check_interval_minutes": 10,
+  "github_token": "",
+  "autostart": true,
+  "notify_on_first_run": true
 }
