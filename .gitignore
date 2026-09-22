@@ -16,6 +16,8 @@ venv/
 # Local sensitive configuration & runtime state
 config.json
 state.json
+*.bak
+*.tmp
 *.log
 crash_err.log
 
